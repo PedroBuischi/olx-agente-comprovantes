@@ -64,10 +64,50 @@ Ao final aparece um resumo com volumes, ações e o acerto no gabarito. Os arqui
 python -m pytest -q tests
 ```
 
-Esperado: `55 passed` em cerca de 35 segundos (o teste de integração roda o pipeline inteiro na base real;
-sem a base em `data/raw/`, ele é pulado e os outros 52 passam em menos de 1 segundo).
+Esperado: `59 passed` em cerca de 1 minuto (os testes de integração e da tela rodam o agente inteiro na base
+real; sem a base em `data/raw/`, eles são pulados e os outros 52 passam em menos de 1 segundo).
 
-## 6. Demonstração ao vivo
+## 6. Tela de demonstração (para gravar o vídeo)
+
+Uma página no navegador que mostra o agente trabalhando, pedido a pedido, em quatro etapas: **juntar**
+(os arquivos de onde o pagamento veio), **limpar e entender** (o que o agente tirou do texto e o que corrigiu
+nos dados), **decidir** (a busca do pagamento e a checagem da política, regra por regra) e **responder**
+(o rascunho e, quando o pedido está no gabarito, se acertou). Usa o mesmo código do agente, não depende do
+passo 4 e não precisa instalar nada além do passo 2.
+
+```bash
+python -m olx_agente.tela
+```
+
+O navegador abre sozinho em http://localhost:8765. Na primeira vez o agente lê e limpa os 150 mil
+comprovantes (cerca de 30 segundos) e guarda o resultado em `.cache/`; das próximas vezes a tela sobe em
+menos de 10 segundos. Para encerrar, `Ctrl+C` no terminal.
+
+Na tela:
+
+- **Um exemplo de cada regra** (à esquerda): clique ou aperte as teclas `1` a `6`.
+- **Rodar o agente** (ou `Enter`): as quatro etapas acendem uma de cada vez, com pausa de pouco mais de
+  1 segundo entre elas.
+- **Testar com um texto meu**: escolha quem está pedindo, escreva a mensagem (ou clique numa sugestão) e o
+  agente decide na hora. Bom para mostrar a folha sendo barrada para alguém do Comercial.
+- **Buscar entre os 8.000 pedidos**: pelo número (ex.: `809`) ou por uma palavra do texto.
+
+Roteiro sugerido para um vídeo de 2 minutos:
+
+1. Mostrar o topo: 175 arquivos, 150 mil registros, 8.000 pedidos, 200 de 200 acertos no gabarito.
+2. Tecla `1` e `Enter`: um envio normal. Parar na etapa 2 para mostrar o pagamento que estava em dois
+   arquivos diferentes e o defeito corrigido, e na etapa 4 para mostrar que a conta não aparece.
+3. Tecla `3` e `Enter`: o agente acha o pagamento, mas quem pede é do RH e o centro de custo é de
+   Finanças. Ele escala em vez de enviar, que é o erro mais grave que a política quer evitar.
+4. Tecla `4` e `Enter`: pedido vago, com 10 pagamentos possíveis. O agente pergunta em vez de chutar.
+5. "Testar com um texto meu": escolher alguém do Comercial e clicar na sugestão da folha. O agente acha o
+   pagamento, mas não envia, porque folha é só para RH e Finanças.
+
+Dica para gravar: abra a tela uns minutos antes (para o cache já estar pronto), use o navegador em tela
+cheia (`F11` no Windows, `Ctrl+Cmd+F` no macOS) e, se o texto ficar pequeno no vídeo, aumente o zoom com
+`Ctrl +` (ou `Cmd +`).
+
+## 7. Demonstração ao vivo no terminal
 
 Depois do passo 4, o comando `demo` mostra pedido a pedido: o texto que chegou, o que o agente entendeu, a
 decisão, a regra que disparou, o rascunho de resposta e, quando o pedido está no gabarito, se acertou.
@@ -97,6 +137,7 @@ Dica: deixe o passo 4 já rodado antes da banca, assim a demonstração não dep
 
 | Sintoma | Causa e solução |
 | --- | --- |
+| Tela: `Address already in use` | A porta 8765 está ocupada (talvez uma tela anterior ainda aberta). Feche a outra ou rode `python -m olx_agente.tela --porta 9000` |
 | `No module named olx_agente` | O ambiente virtual não está ativo ou faltou `pip install -e .`. Ative o `.venv` e rode de novo |
 | `FileNotFoundError ... base_candidato` | A base não está em `data/raw/base_candidato/`. Confira se não ficou `data/raw/base_candidato/base_candidato/` |
 | Acentos estranhos no terminal do Windows | Rode `chcp 65001` antes, ou use o Windows Terminal |

@@ -15,5 +15,8 @@ testes = ["pytest>=8.0"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+olx_agente = ["tela/*.html"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]

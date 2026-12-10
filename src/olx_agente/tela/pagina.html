@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente de comprovantes de pagamento</title>
+<style>
+  :root {
+    --roxo: #6d28d9; --roxo-claro: #ede9fe; --roxo-escuro: #4c1d95;
+    --verde: #15803d; --verde-claro: #dcfce7;
+    --ambar: #b45309; --ambar-claro: #fef3c7;
+    --vermelho: #b91c1c; --vermelho-claro: #fee2e2;
+    --texto: #1f2937; --suave: #6b7280; --borda: #e5e7eb; --fundo: #f6f5fa; --card: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         color: var(--texto); background: var(--fundo); font-size: 15px; line-height: 1.45; }
+  header { background: var(--roxo-escuro); color: #fff; padding: 18px 28px 16px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  header p { margin: 2px 0 0; opacity: .8; font-size: 14px; }
+  .kpis { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .kpi { background: rgba(255,255,255,.1); border-radius: 10px; padding: 8px 14px; min-width: 120px; }
+  .kpi b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; opacity: .85; }
+  .app { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px 28px 40px; max-width: 1400px; margin: 0 auto; }
+  aside { display: flex; flex-direction: column; gap: 14px; }
+  .bloco { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 14px; }
+  .bloco h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .exemplo { display: block; width: 100%; text-align: left; background: none; border: 1px solid var(--borda); border-radius: 10px;
+             padding: 9px 11px; margin-bottom: 7px; cursor: pointer; font: inherit; color: inherit; transition: all .15s; }
+  .exemplo:hover { border-color: var(--roxo); background: #faf8ff; }
+  .exemplo.ativo { border-color: var(--roxo); background: var(--roxo-claro); }
+  .exemplo small { display: block; color: var(--suave); font-size: 12px; }
+  .exemplo .tecla { float: right; font-size: 11px; color: var(--suave); border: 1px solid var(--borda); border-radius: 4px; padding: 0 5px; }
+  input[type=text], select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  .resultados { max-height: 260px; overflow: auto; margin-top: 8px; }
+  .resultado { padding: 6px 4px; border-bottom: 1px solid var(--borda); cursor: pointer; font-size: 13px; }
+  .resultado:hover { background: #faf8ff; }
+  .resultado b { color: var(--roxo-escuro); }
+  .botao { background: var(--roxo); color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  .botao:hover { background: var(--roxo-escuro); }
+  .botao.sec { background: #fff; color: var(--roxo); border: 1px solid var(--roxo); }
+  .botao:disabled { opacity: .5; cursor: default; }
+  main { min-width: 0; }
+  .vazio { text-align: center; color: var(--suave); padding: 80px 20px; }
+  .vazio h2 { color: var(--texto); font-size: 24px; margin-bottom: 8px; }
+  .pedido { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--roxo-claro); color: var(--roxo-escuro); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .pedido .meta { font-size: 13px; color: var(--suave); }
+  .pedido .meta b { color: var(--texto); }
+  .balao { margin-top: 8px; background: #f3f4f6; border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 17px; }
+  .canal { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; background: var(--roxo-claro); color: var(--roxo-escuro); margin-left: 6px; }
+  .acoes-topo { display: flex; gap: 10px; align-items: center; margin: 14px 0 18px; }
+  .acoes-topo .dica { color: var(--suave); font-size: 13px; }
+  .etapas { display: flex; flex-direction: column; gap: 14px; }
+  .etapa { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 16px 20px; opacity: .35; transition: opacity .4s, border-color .4s, box-shadow .4s; }
+  .etapa.ativa { opacity: 1; border-color: var(--roxo); box-shadow: 0 0 0 3px var(--roxo-claro); }
+  .etapa.feita { opacity: 1; }
+  .etapa-cab { display: flex; align-items: center; gap: 12px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--borda); color: var(--suave); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .etapa.ativa .num { background: var(--roxo); color: #fff; }
+  .etapa.feita .num { background: var(--verde); color: #fff; }
+  .etapa h2 { margin: 0; font-size: 17px; }
+  .etapa .sub { color: var(--suave); font-size: 13px; }
+  .corpo { margin-top: 12px; display: none; }
+  .etapa.ativa .corpo, .etapa.feita .corpo { display: block; animation: surgir .45s ease; }
+  @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .girando { width: 16px; height: 16px; border: 2px solid var(--roxo-claro); border-top-color: var(--roxo); border-radius: 50%; animation: gira .8s linear infinite; margin-left: auto; display: none; }
+  .etapa.ativa .girando { display: block; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .caixa { border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; }
+  .caixa h4 { margin: 0 0 8px; font-size: 13px; color: var(--suave); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { font-size: 12px; color: var(--suave); font-weight: 600; }
+  td.campo { color: var(--suave); width: 38%; }
+  td .nota { display: block; font-size: 12px; color: var(--suave); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: #f3f4f6; color: var(--suave); margin: 1px 2px 1px 0; }
+  .tag.XML { background: #e0f2fe; color: #075985; } .tag.TXT { background: #fef3c7; color: #92400e; } .tag.Excel { background: #dcfce7; color: #166534; }
+  .tag.defeito { background: var(--ambar-claro); color: var(--ambar); }
+  .funil { display: flex; flex-direction: column; gap: 6px; }
+  .degrau { display: flex; align-items: center; gap: 10px; }
+  .barra { height: 26px; background: var(--roxo); border-radius: 6px; color: #fff; font-weight: 700; display: flex; align-items: center; padding: 0 8px; min-width: 34px; transition: width .8s ease; font-variant-numeric: tabular-nums; }
+  .barra.zero { background: var(--vermelho); }
+  .barra.um { background: var(--verde); }
+  .degrau span { font-size: 13px; color: var(--suave); white-space: nowrap; }
+  .checks { list-style: none; padding: 0; margin: 0; }
+  .checks li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--borda); }
+  .checks li:last-child { border: 0; }
+  .icone { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+  .ok .icone { background: var(--verde-claro); color: var(--verde); }
+  .falhou .icone { background: var(--vermelho-claro); color: var(--vermelho); }
+  .info .icone { background: var(--roxo-claro); color: var(--roxo); }
+  .checks small { display: block; color: var(--suave); }
+  .veredito { margin-top: 14px; border-radius: 12px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+  .veredito .grande { font-size: 20px; font-weight: 800; }
+  .veredito.enviar { background: var(--verde-claro); color: #14532d; }
+  .veredito.pedir_informacao { background: var(--ambar-claro); color: #78350f; }
+  .veredito.escalar { background: var(--vermelho-claro); color: #7f1d1d; }
+  .veredito p { margin: 2px 0 0; font-size: 14px; }
+  .resposta { background: #f5f3ff; border-left: 4px solid var(--roxo); border-radius: 6px; padding: 12px 16px; white-space: pre-wrap; font-size: 16px; }
+  .gabarito { margin-top: 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .selo { font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .selo.certo { background: var(--verde-claro); color: var(--verde); }
+  .selo.errado { background: var(--vermelho-claro); color: var(--vermelho); }
+  .rodape-nota { font-size: 12px; color: var(--suave); margin-top: 8px; }
+  .simular { display: none; }
+  .simular.aberto { display: block; }
+  .simular label { font-size: 13px; color: var(--suave); display: block; margin: 8px 0 4px; }
+  .sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .sugestoes button { font: inherit; font-size: 12px; border: 1px dashed var(--roxo); background: #fff; color: var(--roxo); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+  .erro { color: var(--vermelho); font-size: 13px; margin-top: 6px; }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agente de comprovantes de pagamento</h1>
+  <p>Recebe o pedido, procura nos arquivos do financeiro, aplica a política e escreve a resposta.</p>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<div class="app">
+  <aside>
+    <div class="bloco">
+      <h3>Um exemplo de cada regra</h3>
+      <div id="exemplos"></div>
+    </div>
+    <div class="bloco">
+      <h3>Escrever um pedido novo</h3>
+      <button class="botao sec" style="width:100%" id="abrirSimular">Testar com um texto meu</button>
+      <div class="simular" id="simular">
+        <label for="solicitante">Quem está pedindo</label>
+        <select id="solicitante"></select>
+        <label for="textoNovo">Mensagem</label>
+        <textarea id="textoNovo" placeholder="Ex.: Oi! Preciso do comprovante da folha de julho, no valor de 1.292.830,71."></textarea>
+        <div class="sugestoes" id="sugestoes"></div>
+        <div class="erro" id="erroSimular"></div>
+        <button class="botao" style="width:100%; margin-top:10px" id="rodarNovo">Rodar o agente</button>
+      </div>
+    </div>
+    <div class="bloco">
+      <h3>Buscar entre os 8.000 pedidos</h3>
+      <input type="text" id="busca" placeholder="Número (ex.: 809) ou palavra do texto">
+      <div class="resultados" id="resultados"></div>
+    </div>
+  </aside>
+
+  <main id="principal">
+    <div class="vazio" id="vazio">
+      <h2>Carregando...</h2>
+      <p>Escolha um exemplo à esquerda para ver o agente trabalhar.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("pt-BR");
+const CANAL = {csv: "Formulário", slack: "Slack", email: "E-mail"};
+const ACAO_CURTA = {enviar: "Enviar", pedir_informacao: "Pedir informação", escalar: "Escalar"};
+const PAUSA = 1300;  // ms entre as etapas (bom para gravar vídeo)
+let INICIO = null, PEDIDOS = null, rodada = 0;
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erro || "Erro");
+  return j;
+}
+
+async function iniciar() {
+  INICIO = await api("/api/inicio");
+  const r = INICIO.resumo;
+  const kpis = [
+    [fmt(r.arquivos), "arquivos de comprovantes"],
+    [fmt(r.registros), "registros lidos"],
+    [fmt(r.pagamentos_unicos), "pagamentos únicos"],
+    [fmt(r.pedidos), "pedidos atendidos"],
+    [`${r.gabarito_acertos}/${r.gabarito_n}`, "acertos no gabarito"],
+  ];
+  $("#kpis").innerHTML = kpis.map(([v, t]) => `<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("#exemplos").innerHTML = INICIO.exemplos.map((e, i) => `
+    <button class="exemplo" data-id="${e.id}"><span class="tecla">${i + 1}</span>${esc(e.rotulo)}<small>${e.id}</small></button>`).join("");
+  document.querySelectorAll(".exemplo").forEach(b => b.onclick = () => abrir(b.dataset.id));
+  const porArea = {};
+  INICIO.solicitantes.forEach(s => (porArea[s.area] ||= []).push(s));
+  $("#solicitante").innerHTML = Object.entries(porArea).map(([a, l]) =>
+    `<optgroup label="${esc(a)}">${l.map(s => `<option value="${esc(s.email)}">${esc(s.nome)} (${esc(a)})</option>`).join("")}</optgroup>`).join("");
+  const sug = [
+    "Preciso do comprovante da folha de julho, no valor de 1.292.830,71.",
+    "Oi! Qual o comprovante da NuvemBR?",
+    "Me manda o comprovante do pagamento para a Zéfiro Telecom Ltda de outubro?",
+  ];
+  $("#sugestoes").innerHTML = sug.map(s => `<button>${esc(s)}</button>`).join("");
+  document.querySelectorAll("#sugestoes button").forEach(b => b.onclick = () => $("#textoNovo").value = b.textContent);
+  $("#vazio").innerHTML = `<h2>Escolha um pedido</h2><p>Comece por um dos exemplos à esquerda (ou aperte 1 a ${INICIO.exemplos.length}).<br>Cada pedido passa por quatro etapas: juntar, limpar, decidir e responder.</p>`;
+  PEDIDOS = await api("/api/pedidos");
+}
+
+$("#abrirSimular").onclick = () => { $("#simular").classList.toggle("aberto"); $("#textoNovo").focus(); };
+$("#rodarNovo").onclick = async () => {
+  $("#erroSimular").textContent = "";
+  try {
+    const d = await api("/api/simular", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({texto: $("#textoNovo").value, solicitante: $("#solicitante").value})});
+    marcar(null);
+    mostrar(d);
+  } catch (e) { $("#erroSimular").textContent = e.message; }
+};
+
+$("#busca").oninput = () => {
+  const q = $("#busca").value.trim().toLowerCase();
+  if (!q || !PEDIDOS) { $("#resultados").innerHTML = ""; return; }
+  const num = q.replace(/\D/g, "");
+  const achados = PEDIDOS.filter(p => (num && p.id.endsWith(num.padStart(4, "0"))) || p.texto.toLowerCase().includes(q) ||
+                                       p.solicitante.toLowerCase().includes(q)).slice(0, 40);
+  $("#resultados").innerHTML = achados.map(p => `<div class="resultado" data-id="${p.id}"><b>${p.id}</b> · ${ACAO_CURTA[p.acao]}<br>${esc(p.texto)}</div>`).join("")
+    || `<div class="rodape-nota">Nada encontrado.</div>`;
+  document.querySelectorAll(".resultado").forEach(el => el.onclick = () => abrir(el.dataset.id));
+};
+
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key !== "Enter" && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
+  const n = parseInt(e.key, 10);
+  if (INICIO && n >= 1 && n <= INICIO.exemplos.length) abrir(INICIO.exemplos[n - 1].id);
+  if (e.key === "Enter" && $("#rodar") && !$("#rodar").disabled) { e.preventDefault(); document.activeElement.blur(); $("#rodar").click(); }
+});
+
+function marcar(id) {
+  document.querySelectorAll(".exemplo").forEach(b => b.classList.toggle("ativo", b.dataset.id === id));
+}
+
+async function abrir(id) {
+  marcar(id);
+  mostrar(await api("/api/pedido?id=" + encodeURIComponent(id)));
+}
+
+function iniciais(nome) {
+  return (nome || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
+}
+
+function mostrar(d) {
+  rodada++;
+  const p = d.pedido;
+  $("#principal").innerHTML = `
+    <div class="pedido">
+      <div class="avatar">${esc(iniciais(p.solicitante))}</div>
+      <div style="flex:1">
+        <div class="meta"><b>${esc(p.solicitante || "Solicitante desconhecido")}</b> <span class="canal">${CANAL[p.canal] || p.canal}</span>
+          · ${esc(p.data || "")} · ${p.id === "NOVO" ? "pedido digitado agora" : esc(p.id)}</div>
+        <div class="balao">${esc(p.texto)}</div>
+      </div>
+    </div>
+    <div class="acoes-topo">
+      <button class="botao" id="rodar">Rodar o agente ▶</button>
+      <span class="dica">ou aperte Enter</span>
+    </div>
+    <div class="etapas">
+      ${etapa(1, "Juntar", "Onde o agente procura: os arquivos do financeiro, em vários formatos", juntar(d))}
+      ${etapa(2, "Limpar e entender", "O que o agente tirou do texto e o que corrigiu nos dados", limpar(d))}
+      ${etapa(3, "Decidir", "Busca do pagamento e checagem da política, regra por regra", decidir(d))}
+      ${etapa(4, "Responder", "O rascunho que vai para o solicitante", responder(d))}
+    </div>`;
+  $("#rodar").onclick = () => animar(rodada);
+}
+
+function etapa(n, titulo, sub, corpo) {
+  return `<section class="etapa" id="etapa${n}">
+    <div class="etapa-cab"><div class="num">${n}</div><div><h2>${titulo}</h2><div class="sub">${sub}</div></div><div class="girando"></div></div>
+    <div class="corpo">${corpo}</div></section>`;
+}
+
+async function animar(minha) {
+  $("#rodar").disabled = true;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 1; i <= 4; i++) {
+    if (minha !== rodada) return;
+    const el = $("#etapa" + i);
+    el.classList.add("ativa");
+    el.scrollIntoView({behavior: "smooth", block: "nearest"});
+    if (i === 3) animarFunil();
+    await espera(PAUSA);
+    if (minha !== rodada) return;
+    el.classList.remove("ativa");
+    el.classList.add("feita");
+  }
+  $("#rodar").disabled = false;
+  $("#rodar").textContent = "Rodar de novo ▶";
+  $("#rodar").onclick = () => { document.querySelectorAll(".etapa").forEach(e => e.className = "etapa"); animar(rodada); };
+}
+
+function juntar(d) {
+  const r = INICIO.resumo;
+  const formatos = Object.entries(r.arquivos_por_formato).map(([f, n]) =>
+    `<tr><td>${esc(f)}</td><td style="text-align:right">${fmt(n)} arquivos</td><td style="text-align:right">${fmt(r.registros_por_formato[f] || 0)} registros</td></tr>`).join("");
+  let doPedido = "";
+  if (d.limpeza) {
+    const c = d.limpeza.copias;
+    doPedido = `<div class="caixa"><h4>O pagamento deste pedido apareceu em</h4>
+      ${c.map(x => `<div style="margin:4px 0"><span class="tag ${x.formato}">${x.formato}</span> ${esc(x.arquivo)}</div>`).join("")}
+      <div class="rodape-nota">${c.length > 1 ? `${c.length} cópias do mesmo pagamento, unidas em um só.` : "Uma única cópia nos arquivos."}</div></div>`;
+  } else if (d.funil.length) {
+    doPedido = `<div class="caixa"><h4>Para este pedido</h4><p style="margin:0">${esc(d.funil[0].filtro)}: <b>${fmt(d.funil[0].n)}</b> encontrados nos ${fmt(r.arquivos)} arquivos.</p></div>`;
+  } else {
+    doPedido = `<div class="caixa"><h4>Para este pedido</h4><p style="margin:0">O fornecedor citado não aparece em nenhum dos ${fmt(r.arquivos)} arquivos nem no cadastro.</p></div>`;
+  }
+  return `<div class="grade">
+    <div class="caixa"><h4>Arquivos lidos</h4><table>${formatos}</table>
+      <div class="rodape-nota">${fmt(r.registros)} registros, que viram ${fmt(r.pagamentos_unicos)} pagamentos únicos depois de unir cópias e 2ª vias.</div></div>
+    ${doPedido}</div>`;
+}
+
+function limpar(d) {
+  const linhas = d.entendido.map(e => `<tr><td class="campo">${esc(e.campo)}</td><td><b>${esc(e.valor)}</b>${e.nota ? `<span class="nota">${esc(e.nota)}</span>` : ""}</td></tr>`).join("");
+  const falta = d.faltando.length ? `<div class="rodape-nota">Não informado no texto: ${d.faltando.join(" e ")}.</div>` : "";
+  let dados;
+  if (d.limpeza) {
+    const defs = [...new Set(d.limpeza.copias.flatMap(c => c.defeitos))];
+    const extras = [];
+    if (d.limpeza.via === 2) extras.push("existe 2ª via; vale a mais recente");
+    if (d.limpeza.cc_origem === "padrao_fornecedor") extras.push("centro de custo ausente; usado o padrão do fornecedor");
+    if (d.limpeza.divergencias.length) extras.push("cópias divergiam em " + d.limpeza.divergencias.join(", ") + "; resolvido por votação");
+    dados = `<div class="caixa"><h4>Dados do pagamento encontrado, já limpos</h4><table>
+      <tr><td class="campo">Protocolo</td><td><b>${esc(d.limpeza.protocolo)}</b></td></tr>
+      <tr><td class="campo">Fornecedor</td><td>${esc(d.limpeza.fornecedor)}</td></tr>
+      <tr><td class="campo">Data e valor</td><td>${esc(d.limpeza.data)} · ${esc(d.limpeza.valor)} · ${esc(d.limpeza.forma || "")}</td></tr>
+      <tr><td class="campo">Centro de custo</td><td>${esc(d.limpeza.centro_custo)} <span class="nota">área dona: ${esc(d.limpeza.area_dona)}</span></td></tr></table>
+      <div style="margin-top:8px">${defs.length ? "Corrigido na leitura: " + defs.map(x => `<span class="tag defeito">${esc(x)}</span>`).join("") : `<span class="rodape-nota">Os registros deste pagamento vieram sem defeitos.</span>`}</div>
+      ${extras.length ? `<div class="rodape-nota">${esc(extras.join(". "))}.</div>` : ""}</div>`;
+  } else {
+    const r = INICIO.resumo;
+    dados = `<div class="caixa"><h4>Limpeza geral da base</h4>
+      <p style="margin:0 0 6px">${fmt(r.registros_com_defeito)} registros tinham algum defeito. Os mais comuns:</p>
+      ${r.defeitos_top.slice(0, 6).map(x => `<span class="tag defeito">${esc(x.defeito)} (${fmt(x.n)})</span>`).join("")}</div>`;
+  }
+  return `<div class="grade"><div class="caixa"><h4>O que o agente entendeu do pedido</h4><table>${linhas}</table>${falta}</div>${dados}</div>`;
+}
+
+function decidir(d) {
+  let funil = "";
+  if (d.funil.length) {
+    funil = `<div class="caixa"><h4>Procurando o pagamento</h4><div class="funil">
+      ${d.funil.map((f, i) => `<div class="degrau"><div class="barra ${f.n === 0 ? "zero" : f.n === 1 ? "um" : ""}" data-n="${f.n}" data-max="${d.funil[0].n}" style="width:34px">${fmt(f.n)}</div><span>${i === 0 ? "" : "→ "}${esc(f.filtro)}</span></div>`).join("")}
+    </div>`;
+    if (d.candidatos.length > 1) {
+      funil += `<table style="margin-top:10px"><tr><th>Protocolo</th><th>Data</th><th>Valor</th><th>Forma</th></tr>
+        ${d.candidatos.map(c => `<tr><td>${esc(c.protocolo)}</td><td>${esc(c.data)}</td><td>${esc(c.valor)}</td><td>${esc(c.forma)}</td></tr>`).join("")}</table>
+        ${d.n_candidatos > d.candidatos.length ? `<div class="rodape-nota">e mais ${d.n_candidatos - d.candidatos.length}.</div>` : ""}`;
+    }
+    funil += `</div>`;
+  }
+  const checks = d.checagens.map(c => `<li class="${c.status}"><div class="icone">${c.status === "ok" ? "✓" : c.status === "falhou" ? "✕" : "i"}</div>
+    <div>${esc(c.pergunta)}<small>${esc(c.resultado)}</small></div></li>`).join("");
+  const dec = d.decisao;
+  return `<div class="grade">${funil}<div class="caixa"><h4>Checagem da política</h4><ul class="checks">${checks}</ul></div></div>
+    <div class="veredito ${dec.acao}"><div><div class="grande">${esc(dec.rotulo)}</div>
+      <p><b>${esc(dec.regra_rotulo)}</b></p><p>${esc(dec.justificativa)}</p></div></div>`;
+}
+
+function animarFunil() {
+  document.querySelectorAll(".barra").forEach((b, i) => {
+    const n = +b.dataset.n, max = Math.max(+b.dataset.max, 1);
+    const pct = n === 0 ? 0 : Math.max(6, 100 * Math.log10(n + 1) / Math.log10(max + 1));
+    setTimeout(() => b.style.width = `calc(34px + ${pct * 0.6}%)`, 150 + i * 250);
+  });
+}
+
+function responder(d) {
+  let gab = "";
+  if (d.gabarito) {
+    gab = `<div class="gabarito">Gabarito da OLX: <b>${esc(d.gabarito.rotulo)}</b>
+      <span class="selo ${d.gabarito.acertou ? "certo" : "errado"}">${d.gabarito.acertou ? "✓ acertou" : "✕ errou"}</span></div>`;
+  }
+  const anexo = d.decisao.protocolo ? `<div class="rodape-nota">Anexo: comprovante ${esc(d.decisao.protocolo)} (arquivo ${esc(d.decisao.arquivo)}).</div>` : "";
+  return `<div class="resposta">${esc(d.resposta)}</div>${anexo}${gab}
+    <div class="rodape-nota">O rascunho nunca traz conta completa nem código de barras (no máximo os 4 últimos dígitos).</div>`;
+}
+
+iniciar().catch(e => { $("#vazio").innerHTML = `<h2>Não consegui falar com o agente</h2><p>${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
