@@ -83,6 +83,8 @@ O navegador abre sozinho em http://localhost:8765. Na primeira vez o agente lê 
 comprovantes (cerca de 30 segundos) e guarda o resultado em `.cache/`; das próximas vezes a tela sobe em
 menos de 10 segundos. Para encerrar, `Ctrl+C` no terminal.
 
+![Tela de demonstração: um envio normal, com as quatro etapas concluídas](tela_demonstracao.png)
+
 Na tela:
 
 - **Um exemplo de cada regra** (à esquerda): clique ou aperte as teclas `1` a `6`.
