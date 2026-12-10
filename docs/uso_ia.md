@@ -38,4 +38,20 @@
 - Resultado no gabarito conferido pedido a pedido (200 de 200 ações certas, protocolo e arquivo corretos em todos os envios, zero envio indevido; linha completa igual ao gabarito em 196 de 200).
 - Distribuição das 8.000 decisões revisada por regra disparada (`outputs/resumo_execucao.json`).
 - Amostra de rascunhos lida para checar tom, tamanho (até 5 linhas) e ausência de dados bancários completos.
-- Itens a completar pelo candidato: suas próprias revisões e decisões ao longo da semana.
+
+## Decisões do candidato
+
+O que foi decidido por mim, não sugerido pela IA:
+
+1. **Regras em código decidem; a IA fica nas bordas.** Entre deixar um modelo de IA decidir cada pedido e usar
+   regras escritas, escolhi as regras. Enviar comprovante a quem não tem permissão é o erro mais grave, e essa
+   decisão precisa ser explicável, repetível e nunca inventar um registro.
+2. **Validação de ponta a ponta.** Exigi que o resultado fosse conferido contra o gabarito do zip
+   (`treino/respostas_treino.csv`), pedido a pedido, nos 200 pedidos com resposta conhecida.
+3. **Revisão item por item da página do desafio.** Pedi que cada requisito da página fosse cruzado com o que foi
+   construído. Essa revisão corrigiu 4 lacunas, como o `predicoes.csv` passar a trazer só os 7.800 pedidos sem
+   gabarito.
+4. **Apresentação para público não técnico.** Defini que os slides seriam para o time financeiro e a liderança,
+   com foco em problema, resultado e impacto, e aprovei os ajustes que tiraram jargão e trouxeram um exemplo real.
+5. **Rodar na minha máquina antes da banca.** Pedi um guia para instalar, rodar e demonstrar o projeto do zero
+   ([rodar_localmente.md](rodar_localmente.md)).
