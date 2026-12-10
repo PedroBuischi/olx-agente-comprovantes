@@ -1,0 +1,27 @@
+{
+  "registros_lidos": 150014,
+  "pagamentos_unicos": 148172,
+  "pedidos": 8000,
+  "linhas_predicoes": 7800,
+  "acoes": {
+    "enviar": 3900,
+    "pedir_informacao": 1946,
+    "escalar": 1954
+  },
+  "regras": {
+    "envio_area_dona": 3700,
+    "regra6_informacao_minima": 1000,
+    "regra2_area_dona": 999,
+    "regra3_mais_de_um_pagamento": 996,
+    "regra1_folha": 500,
+    "regra5_sem_comprovante": 805
+  },
+  "avaliacao_treino": {
+    "acerto_acao": 1.0,
+    "acerto_protocolo_envios": 1.0,
+    "acerto_arquivo_envios": 1.0,
+    "acerto_linha_completa": 0.98,
+    "envios_indevidos": 0
+  },
+  "segundos": 32.6
+}

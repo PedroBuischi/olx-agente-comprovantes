@@ -1,0 +1,4 @@
+protocolo;data;valor;favorecido;cnpj;centro_custo;forma;conta_destino;via
+PAG-2026-000020;31/04/2026;R$ 12.445,67;Serra Construções ME;99.301.112/0001-00;CC-FIN-03;Transferência PIX;001/8456/22947-5;1
+PAG-2026-000021;2026-05-14;5638.08;Planalto Produções ME;99.301.739/0001-00;CC-RH-98;TED;341/7934/29885-4;
+TOTAL;2;18083.75

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comprovantes lote="1">
+  <pagamento>
+    <protocolo>PAG-2026-000001</protocolo>
+    <dataPagamento>15/01/26</dataPagamento>
+    <valor moeda="BRL">R$ 25.550,41</valor>
+    <tipo>ted</tipo>
+    <favorecido><nome>Serra Sistemas S.A.</nome><cnpj>99.300.340/0001-00</cnpj></favorecido>
+    <contaDestino banco="001" agencia="6122" conta="39716-0"/>
+    <centroCusto>CC-FAC-05</centroCusto>
+  </pagamento>
+  <pagamento>
+    <segundaVia emitidoEm="17/01/2026"/>
+    <protocolo>PAG-2026-000002</protocolo>
+    <dataPagamento>15-jan-2026</dataPagamento>
+    <valor moeda="BRL">1743.06</valor>
+    <tipo>Bol.</tipo>
+    <favorecido><nome>Tavares & Bastos Telecom EPP</nome><cnpj>99.300.830/0001-00</cnpj></favorecido>
+    <codigoBarras>04944257586840611151351984664698083682330933869</codigoBarras>
+  </pagamento>
+  <Registro protocolo="PAG-2026-000003" data="2026-01-16" vlr="-3919.46" forma="Transferência PIX" via="2" emitido="18/01/2026"><Fav cnpj="">Raiz ComunicaÃ§Ã£o EPP</Fav><CC>cc-fac-01</CC><Conta b="077" a="5194" c="38027-8"/><Obs>x</Obs></Registro>
+</comprovantes>

@@ -1,0 +1,39 @@
+{
+  "n": 200,
+  "acerto_acao": 1.0,
+  "acerto_protocolo_envios": 1.0,
+  "acerto_arquivo_envios": 1.0,
+  "acerto_linha_completa": 0.98,
+  "envios_indevidos": 0,
+  "matriz_confusao": {
+    "escalar -> escalar": 50,
+    "enviar -> enviar": 100,
+    "pedir_informacao -> pedir_informacao": 50
+  },
+  "erros": [
+    {
+      "id_pedido": "PED-0622",
+      "esperado": "pedir_informacao",
+      "previsto": "pedir_informacao",
+      "regra": "regra3_mais_de_um_pagamento"
+    },
+    {
+      "id_pedido": "PED-4179",
+      "esperado": "pedir_informacao",
+      "previsto": "pedir_informacao",
+      "regra": "regra3_mais_de_um_pagamento"
+    },
+    {
+      "id_pedido": "PED-6136",
+      "esperado": "pedir_informacao",
+      "previsto": "pedir_informacao",
+      "regra": "regra3_mais_de_um_pagamento"
+    },
+    {
+      "id_pedido": "PED-6330",
+      "esperado": "pedir_informacao",
+      "previsto": "pedir_informacao",
+      "regra": "regra3_mais_de_um_pagamento"
+    }
+  ]
+}

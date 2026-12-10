@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Lote ref="9">
+  <Registro protocolo="PAG-2026-000010" data="10/08/2026" vlr="9361,14" forma="pix"><Fav cnpj="99.300.705/0001-00">Praça Materiais S.A.</Fav><CC>CC-JUR-02</Registro>
+  <Registro protocolo="PAG-2026-000011" data="10/08/2026" vlr="100,00" forma="TED"><Fav cnpj="99.301.017/0001-00">Praça Tecnologia Ltda</Fav><CC>CC-FAC-04</CC><Conta b="001" a="1183" c="64957-9"/></Registro>
+  <Registro protocolo="PAG-
