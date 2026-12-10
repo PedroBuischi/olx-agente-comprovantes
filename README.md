@@ -28,8 +28,9 @@ pip install -e ".[testes]"
 ```bash
 unzip base_candidato.zip -d data/raw/
 python -m olx_agente            # roda o agente (cerca de 35 s)
-python -m pytest -q tests       # 55 testes
+python -m pytest -q tests       # 59 testes
 python -m olx_agente.demo       # demonstração: um pedido de cada regra, com a decisão e o rascunho
+python -m olx_agente.tela       # a mesma demonstração numa página do navegador, etapa por etapa
 ```
 
 `outputs/predicoes.csv` sai com os **7.800 pedidos sem gabarito**, como pede o desafio. Os 200 pedidos do

@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: instalar rodar testes demo
+.PHONY: instalar rodar testes demo tela
 
 instalar:
 	$(PY) -m pip install -e ".[testes]"
@@ -14,3 +14,6 @@ testes:
 
 demo:
 	PYTHONPATH=src $(PY) -m olx_agente.demo
+
+tela:
+	PYTHONPATH=src $(PY) -m olx_agente.tela
